@@ -5,9 +5,9 @@ if($_SESSION['role'] != 'Admin'){ echo "<script>alert('Akses ditolak!'); window.
 include 'koneksi.php';
 
 if(isset($_GET['hapus'])){
-  mysqli_query($conn, "DELETE FROM layanan WHERE id_layanan='$_GET[hapus]'");
-  header("location:layanan.php");
-  exit;
+    mysqli_query($conn, "DELETE FROM layanan WHERE id_layanan='$_GET[hapus]'");
+    header("location:layanan.php");
+    exit;
 }
 if(isset($_POST['simpan'])){
   $n = $_POST['nama_layanan'];

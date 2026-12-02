@@ -40,15 +40,15 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
     <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><button type="button" class="btn text-white" style="background:#1E293B;" onclick="window.print()">Cetak Laporan</button><?php } ?>
   </form>
   <table class="table table-bordered bg-white">
-    <tr><th>No</th><th>Tanggal</th><th>Customer</th><th>Layanan</th><th>Berat</th><th>Total</th><th>Status</th></tr>
+    <tr><th>No</th><th>Tanggal</th><th>Customer</th><th>No. HP</th><th>Layanan</th><th>Berat</th><th>Total</th><th>Status</th></tr>
     <?php
     $no = 1; $tot = 0;
-    $q = mysqli_query($conn, "SELECT t.*, c.nama, l.nama_layanan FROM transaksi t JOIN customer c ON t.id_customer=c.id_customer JOIN layanan l ON t.id_layanan=l.id_layanan WHERE t.tanggal BETWEEN '$dari' AND '$sampai' ORDER BY t.id_transaksi DESC");
+    $q = mysqli_query($conn, "SELECT t.*, c.nama, c.no_hp, l.nama_layanan FROM transaksi t JOIN customer c ON t.id_customer=c.id_customer JOIN layanan l ON t.id_layanan=l.id_layanan WHERE t.tanggal BETWEEN '$dari' AND '$sampai' ORDER BY t.id_transaksi DESC");
     while($d = mysqli_fetch_assoc($q)){
       $tot += $d['total_harga'];
     ?>
     <tr>
-      <td><?php echo $no++; ?></td><td><?php echo $d['tanggal']; ?></td><td><?php echo $d['nama']; ?></td>
+      <td><?php echo $no++; ?></td><td><?php echo $d['tanggal']; ?></td><td><?php echo $d['nama']; ?></td><td><?php echo $d['no_hp']; ?></td>
       <td><?php echo $d['nama_layanan']; ?></td><td><?php echo $d['berat_kg']; ?> Kg</td><td>Rp <?php echo number_format($d['total_harga']); ?></td>
       <td>
         <?php if($_SESSION['role'] != 'Customer'){ ?>
@@ -57,6 +57,7 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
           <select name="status_cucian" class="form-control form-control-sm mr-1">
             <option <?php if($d['status_cucian']=='Proses Cuci') echo 'selected'; ?>>Proses Cuci</option>
             <option <?php if($d['status_cucian']=='Selesai') echo 'selected'; ?>>Selesai</option>
+            <option <?php if($d['status_cucian']=='Dikeringkan') echo 'selected'; ?>>Dikeringkan</option>
             <option <?php if($d['status_cucian']=='Diambil') echo 'selected'; ?>>Diambil</option>
           </select>
           <button type="submit" name="ubah" class="btn btn-success btn-sm no-print">Update</button>
@@ -65,7 +66,7 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
       </td>
     </tr>
     <?php } ?>
-    <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><tr><td colspan="5"><b>Total Pendapatan</b></td><td colspan="2"><b>Rp <?php echo number_format($tot); ?></b></td></tr><?php } ?>
+    <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><tr><td colspan="6"><b>Total Pendapatan</b></td><td colspan="2"><b>Rp <?php echo number_format($tot); ?></b></td></tr><?php } ?>
   </table>
 </div>
 </body>

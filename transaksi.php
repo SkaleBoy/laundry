@@ -4,6 +4,15 @@ if(!isset($_SESSION['id_user'])) header("location:login.php");
 if($_SESSION['role'] != 'Admin' && $_SESSION['role'] != 'Kasir'){ echo "<script>alert('Akses ditolak!'); window.location='index.php';</script>"; exit; }
 include 'koneksi.php';
 
+if(isset($_POST['tambah_customer'])){
+  $nama = $_POST['nama'];
+  $hp = $_POST['no_hp'];
+  $alamat = $_POST['alamat'];
+  mysqli_query($conn, "INSERT INTO customer (nama, no_hp, alamat) VALUES ('$nama', '$hp', '$alamat')");
+  echo "<script>alert('Customer baru ditambahkan!'); window.location='transaksi.php';</script>";
+  exit;
+}
+
 $struk = null;
 if(isset($_POST['simpan'])){
   $u = $_SESSION['id_user']; $c = $_POST['id_customer']; $l = $_POST['id_layanan'];
@@ -46,6 +55,20 @@ if(isset($_POST['simpan'])){
   </div>
   <?php } ?>
   <h3 class="no-print">Data Transaksi Laundry</h3>
+
+  <div class="mb-3 no-print">
+    <button type="button" class="btn btn-success btn-sm" onclick="var f=document.getElementById('boxCust'); f.style.display = f.style.display=='none' ? 'block' : 'none';">+ Tambah Customer Baru</button>
+    <form method="POST" id="boxCust" class="bg-white p-3 border mt-2" style="display:none;">
+      <b>Input Customer Baru</b>
+      <div class="form-row mt-2">
+        <div class="col-md-4 mb-2"><input type="text" name="nama" class="form-control" placeholder="Nama Customer" required></div>
+        <div class="col-md-4 mb-2"><input type="text" name="no_hp" class="form-control" placeholder="No. HP" required></div>
+        <div class="col-md-4 mb-2"><input type="text" name="alamat" class="form-control" placeholder="Alamat" required></div>
+      </div>
+      <button type="submit" name="tambah_customer" class="btn btn-success btn-sm">Simpan Customer</button>
+    </form>
+  </div>
+
   <form method="POST" class="bg-white p-3 border no-print">
     <div class="form-group">
       <label>Customer</label>
