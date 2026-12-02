@@ -23,7 +23,7 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
   <div class="container">
     <a class="navbar-brand" href="index.php"><b>Fresh Clean Laundry</b></a>
     <ul class="navbar-nav ml-auto">
-      <li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li>
+      <?php if($_SESSION['role'] != 'Customer'){ ?><li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li><?php } ?>
       <?php if($_SESSION['role'] == 'Admin'){ ?><li class="nav-item"><a class="nav-link" href="layanan.php">Layanan</a></li><?php } ?>
       <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><li class="nav-item"><a class="nav-link" href="transaksi.php">Transaksi</a></li><?php } ?>
       <li class="nav-item"><a class="nav-link active" href="laporan.php">Laporan</a></li>
@@ -40,7 +40,7 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
     <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><button type="button" class="btn text-white" style="background:#1E293B;" onclick="window.print()">Cetak Laporan</button><?php } ?>
   </form>
   <table class="table table-bordered bg-white">
-    <tr><th>No</th><th>Tanggal</th><th>Customer</th><th>No. HP</th><th>Layanan</th><th>Berat</th><th>Total</th><th>Status</th></tr>
+    <tr><th>No</th><?php if($_SESSION['role'] != 'Customer'){ ?><th>Tanggal</th><?php } ?><th>Customer</th><?php if($_SESSION['role'] != 'Customer'){ ?><th>No. HP</th><th>Layanan</th><th>Berat</th><th>Total</th><?php } ?><th>Status</th></tr>
     <?php
     $no = 1; $tot = 0;
     $q = mysqli_query($conn, "SELECT t.*, c.nama, c.no_hp, l.nama_layanan FROM transaksi t JOIN customer c ON t.id_customer=c.id_customer JOIN layanan l ON t.id_layanan=l.id_layanan WHERE t.tanggal BETWEEN '$dari' AND '$sampai' ORDER BY t.id_transaksi DESC");
@@ -48,8 +48,7 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
       $tot += $d['total_harga'];
     ?>
     <tr>
-      <td><?php echo $no++; ?></td><td><?php echo $d['tanggal']; ?></td><td><?php echo $d['nama']; ?></td><td><?php echo $d['no_hp']; ?></td>
-      <td><?php echo $d['nama_layanan']; ?></td><td><?php echo $d['berat_kg']; ?> Kg</td><td>Rp <?php echo number_format($d['total_harga']); ?></td>
+      <td><?php echo $no++; ?></td><?php if($_SESSION['role'] != 'Customer'){ ?><td><?php echo $d['tanggal']; ?></td><?php } ?><td><?php echo $d['nama']; ?></td><?php if($_SESSION['role'] != 'Customer'){ ?><td><?php echo $d['no_hp']; ?></td><td><?php echo $d['nama_layanan']; ?></td><td><?php echo $d['berat_kg']; ?> Kg</td><td>Rp <?php echo number_format($d['total_harga']); ?></td><?php } ?>
       <td>
         <?php if($_SESSION['role'] != 'Customer'){ ?>
         <form method="POST" class="form-inline">
@@ -68,6 +67,6 @@ $sampai = isset($_GET['sampai']) ? $_GET['sampai'] : date('Y-m-d');
     <?php } ?>
     <?php if($_SESSION['role'] == 'Admin' || $_SESSION['role'] == 'Kasir'){ ?><tr><td colspan="6"><b>Total Pendapatan</b></td><td colspan="2"><b>Rp <?php echo number_format($tot); ?></b></td></tr><?php } ?>
   </table>
-</div>
+</div>  
 </body>
 </html>

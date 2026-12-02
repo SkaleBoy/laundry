@@ -1,6 +1,7 @@
 <?php
 session_start();
 if(!isset($_SESSION['id_user'])) header("location:login.php");
+if($_SESSION['role'] == 'Customer'){ header("location:laporan.php"); exit; }
 include 'koneksi.php';
 
 $c = mysqli_fetch_assoc(mysqli_query($conn, "SELECT COUNT(*) as jml FROM customer"));
